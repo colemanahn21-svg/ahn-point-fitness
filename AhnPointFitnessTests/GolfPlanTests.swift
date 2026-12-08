@@ -20,11 +20,11 @@ final class GolfPlanTests: XCTestCase {
         }
     }
 
-    func testScheduleWedIronsSunDriverCourseFriOrSat() {
+    func testScheduleWedIronsDriverFriOrSatCourseSun() {
         XCTAssertEqual(GolfPlan.session(for: .wed)?.id, "irons")
-        XCTAssertEqual(GolfPlan.session(for: .sun)?.id, "driver")
-        XCTAssertEqual(GolfPlan.session(for: .fri)?.id, "course")
-        XCTAssertEqual(GolfPlan.session(for: .sat)?.id, "course")
+        XCTAssertEqual(GolfPlan.session(for: .fri)?.id, "driver")
+        XCTAssertEqual(GolfPlan.session(for: .sat)?.id, "driver")
+        XCTAssertEqual(GolfPlan.session(for: .sun)?.id, "course")
         for day in [ProgrammeDay.mon, .tue, .thu] {
             XCTAssertNil(GolfPlan.session(for: day), "\(day) is a weekday lift day")
         }
@@ -60,6 +60,35 @@ final class GolfPlanTests: XCTestCase {
         XCTAssertEqual(per9.value(fourteen)!, 4.5, accuracy: 0.001)
         let blankHoles = GolfLog(date: .now, sessionID: "course", values: ["toPar": 5])
         XCTAssertEqual(per9.value(blankHoles), 5, "blank holes means the planned nine")
+    }
+
+    func testDriverFairwayPercent() {
+        let pct = GolfPlan.driver.trends.first { $0.id == "fairwayPct" }!
+        let log = GolfLog(date: .now, sessionID: "driver", values: ["fairways": 9, "drives": 18])
+        XCTAssertEqual(pct.value(log), 50)
+    }
+
+    /// Distance work is for driver and fairway woods only; irons are accuracy.
+    func testIronSessionHasNoDistanceMetric() {
+        let ids = GolfPlan.irons.metrics.map(\.id)
+        XCTAssertFalse(ids.contains { $0.localizedCaseInsensitiveContains("carry") || $0.localizedCaseInsensitiveContains("speed") })
+    }
+
+    func testHomeSpeedIsShort() {
+        XCTAssertLessThanOrEqual(GolfPlan.homeSpeed.minutes, 15)
+        XCTAssertFalse(GolfPlan.homeSpeed.drills.isEmpty)
+    }
+
+    /// Rotational lifts carry a golf cue (shown when the row is expanded).
+    func testRotationalLiftsCarryAGolfCue() {
+        let cued = ["mon-c2", "tue-p1", "tue-e4", "thu-e2", "thu-e3", "thu-e4", "thu-e6",
+                    "fri-d2", "fri-d3", "sat-b3"]
+        let defs = ProgrammeDay.allCases.flatMap { Programme.exerciseDefs(for: $0) }
+        for id in cued {
+            let def = defs.first { $0.id == id }
+            XCTAssertNotNil(def, id)
+            XCTAssertTrue(def?.rationale?.contains("Golf:") == true, "\(id) lost its golf cue")
+        }
     }
 
     /// Practice that can't happen at the sim stays out of the plan.

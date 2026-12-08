@@ -21,7 +21,7 @@ extension Programme {
             .groups([
                 GroupBlock(label: "Power Primer · 5 min · Turf", labelColor: .orange, exercises: [
                     .init("tue-p1", "P1. Battle Rope Rotational Slam", ["3×5/side", "Max effort", "30s"],
-                          "Athletic stance, both ropes in hand. Load the trail hip, then rotate and slam both ropes down beside the lead foot. Same rotational power and hip-shoulder separation as the med ball slam it replaces; the gym's balls bounce, the ropes don't.",
+                          "Athletic stance, both ropes in hand. Load the trail hip, then rotate and slam both ropes down beside the lead foot. Same rotational power and hip-shoulder separation as the med ball slam it replaces; the gym's balls bounce, the ropes don't. Golf: keep the head behind the ropes and finish on the lead leg with the trail heel up, the same finish as a full swing.",
                           logAs: .notLogged),
                     .init("tue-p2", "P2. Squat Jump", ["3×5", "Max effort", "30s"],
                           "Quarter squat, jump as high as you can, land soft and reset each rep. Primes the legs for the squat that follows: more force on the first working set, not fatigue.",
@@ -66,7 +66,7 @@ extension Programme {
                           "Hold plate at arm's length over chest. Alternate opposite arm/leg extensions. Anti-extension + contralateral coordination. Slow and controlled, hip flexors stay passive.",
                           logAs: .notLogged),
                     .init("tue-e4", "E4. DB Woodchop (half-kneel, no cable)", ["10/side", "Explosive concentric"],
-                          "Half-kneeling on turf, both hands on one DB held at hip. Swing DB up and across body like chopping wood. Rotational power without leaving the turf.",
+                          "Half-kneeling on turf, both hands on one DB held at hip. Swing DB up and across body like chopping wood. Rotational power without leaving the turf. Golf: half-kneeling keeps the pelvis still, so the chest has to do the turning, the thoracic rotation your swing is short on.",
                           logAs: .notLogged),
                     .init("tue-e5", "E5. Side Plank + Hip Dip", ["10 dips/side", "Controlled"],
                           "Side plank position, dip hip toward floor, drive back up. Anti-lateral flexion + oblique burn.",

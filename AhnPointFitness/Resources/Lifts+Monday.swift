@@ -48,7 +48,7 @@ extension Programme {
                           "Inner/upper chest isolation with constant cable tension. Straight to C2, no rest.",
                           logAs: .name("Cable Fly")),
                     .init("mon-c2", "C2. Half-Kneeling Cable Chop", ["3×10/side", "3-0-1-0", "→ C3"],
-                          "Replaces straight-arm pulldown, which trained the lats in their shortest range on a day already carrying two heavy rows, stiffness that caps thoracic rotation. Hips square and still, chop high-to-low across the body, 3s controlled return. Rotation under load for the golf swing. Same cable, straight to C3, no rest.",
+                          "Replaces straight-arm pulldown, which trained the lats in their shortest range on a day already carrying two heavy rows, stiffness that caps thoracic rotation. Hips square and still, chop high-to-low across the body, 3s controlled return. Rotation under load for the golf swing. Same cable, straight to C3, no rest. Golf: kneeling locks the hips, so this trains the chest turning over a still pelvis. Eyes stay on a spot on the floor, like the ball.",
                           logAs: .name("Half-Kneeling Cable Chop")),
                     .init("mon-c3", "C3. Face Pulls", ["3×15-20", "2-1-2-0", "60s"],
                           "Rear delt and external rotator health. Non-negotiable prehab. Closes the round; all three moves live on one cable, so heart rate stays up with zero travel. 60s, back to C1.",

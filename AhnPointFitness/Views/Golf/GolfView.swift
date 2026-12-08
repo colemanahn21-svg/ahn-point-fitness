@@ -8,6 +8,7 @@ struct GolfView: View {
     @State private var detail: GolfSession?
     @State private var logging: LogTarget?
     @State private var deleteError: String?
+    @State private var showHome = false
 
     struct LogTarget: Identifiable { let id: String }
 
@@ -28,6 +29,8 @@ struct GolfView: View {
                     detail = s
                 }
             }
+
+            GolfHomeCard(routine: GolfPlan.homeSpeed) { showHome = true }
 
             Button {
                 logging = LogTarget(id: GolfPlan.session(for: today)?.id ?? GolfPlan.irons.id)
@@ -54,6 +57,9 @@ struct GolfView: View {
             GolfSessionDetail(session: s)
                 .environmentObject(store)
                 .environmentObject(stretchSession)
+        }
+        .sheet(isPresented: $showHome) {
+            GolfHomeSheet(routine: GolfPlan.homeSpeed)
         }
         .sheet(item: $logging) { target in
             GolfLogForm(sessionID: target.id)
@@ -188,6 +194,81 @@ struct GolfSessionCard: View {
             .padding(.vertical, 4)
             .background(bg)
             .clipShape(Capsule())
+    }
+}
+
+// MARK: - Home routine
+
+struct GolfHomeCard: View {
+    let routine: GolfHomeRoutine
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 12) {
+                Image(systemName: "house.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.purple)
+                    .frame(width: 28, height: 28)
+                    .background(Theme.purpleBg)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(routine.name)
+                        .font(Typography.cardTitle)
+                        .foregroundStyle(Theme.text)
+                    Text("\(routine.schedule) · \(routine.minutes) min · no sim")
+                        .font(Typography.cardSubtitle)
+                        .foregroundStyle(Theme.text3)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.text3)
+            }
+            .padding(Theme.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).stroke(Theme.border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 10)
+    }
+}
+
+struct GolfHomeSheet: View {
+    let routine: GolfHomeRoutine
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.background.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("\(routine.schedule) · \(routine.minutes) min")
+                            .font(Typography.cardSubtitle)
+                            .foregroundStyle(Theme.text3)
+                            .padding(.bottom, 12)
+                        InfoBlock(title: "Why", text: routine.why)
+                        GroupLabel(text: "The Ten Minutes", color: Theme.purple)
+                            .padding(.top, 8)
+                        ForEach(routine.drills) { ExerciseRow(exercise: $0) }
+                    }
+                    .padding(.horizontal, Theme.pagePaddingH)
+                    .padding(.top, Theme.pagePaddingV)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .navigationTitle(routine.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
     }
 }
 

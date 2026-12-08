@@ -24,7 +24,7 @@ extension Programme {
                           "Single-leg lateral power across the turf. The dodge-and-cut pattern from lacrosse. Hold the landing.",
                           logAs: .name("Lateral Bound")),
                     .init("sat-b3", "B3. Battle Rope Rotational Slam", ["3×6/side", "Explosive", "45s"],
-                          "Athletic stance, both ropes, rotate through hips and torso and slam them down beside the lead foot. The shot and pass mechanic; replaces the med ball slam because the gym's balls bounce.",
+                          "Athletic stance, both ropes, rotate through hips and torso and slam them down beside the lead foot. The shot and pass mechanic; replaces the med ball slam because the gym's balls bounce. Golf: load the trail hip, keep the head behind the ropes, finish on the lead leg with the trail heel up.",
                           logAs: .name("Battle Rope Rotational Slam"))
                 ])
             ]),

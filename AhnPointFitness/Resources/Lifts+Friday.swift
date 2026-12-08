@@ -48,10 +48,10 @@ extension Programme {
                           "Posterior shoulder health.",
                           logAs: .name("Cable Face Pull")),
                     .init("fri-d2", "D2. Cable Pallof Press", ["2×10/side", "2-2-1-0"],
-                          "Anti-rotation core.",
+                          "Anti-rotation core. Golf: address posture, slight hinge. Resisting the pull is the trunk control that holds spine angle through impact.",
                           logAs: .name("Cable Pallof Press")),
                     .init("fri-d3", "D3. Cable Chop (high-to-low)", ["2×10/side", "2-0-1-0"],
-                          "Rotational power. All 3 planes in under 5 min. 60s rest after all three → repeat.",
+                          "Rotational power. All 3 planes in under 5 min. 60s rest after all three → repeat. Golf: hips start it, arms finish it, head stays still: the downswing order under load.",
                           logAs: .name("Cable Chop"))
                 ])
             ]),
