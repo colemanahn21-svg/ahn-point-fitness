@@ -7,7 +7,11 @@ struct LogView: View {
     @Query(sort: [SortDescriptor(\WorkoutLog.date, order: .reverse)])
     private var allLogs: [WorkoutLog]
 
-    @State private var selectedDay: ProgrammeDay = .mon
+    /// Opens on today's lift day; Monday on Wednesday and Sunday.
+    @State private var selectedDay: ProgrammeDay = {
+        let today = StretchSchedule.today()
+        return LogContent.orderedDays.contains(today) ? today : .mon
+    }()
     @State private var sheet = SetSheet()
     @State private var showSaveConfirm: Bool = false
     @State private var saveError: String?

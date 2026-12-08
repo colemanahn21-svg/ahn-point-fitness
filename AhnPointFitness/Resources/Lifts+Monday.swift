@@ -32,7 +32,7 @@ extension Programme {
                           "Primary horizontal push. Heavy compound for chest mass. Bench inside the squat rack with the safeties set just below chest height: there's no spotter. Antagonist paired with row, so go straight to A2 with no rest; the pairing rests each muscle while keeping heart rate up.",
                           logAs: .name("Barbell Bench Press")),
                     .init("mon-a2", "A2. Barbell Bent-Over Row", ["4×6-8", "3-1-1-0", "90s"],
-                          "Primary horizontal pull, same bar, beside the rack. Balances pressing volume, builds thick lats and mid-back. Rest 90s after the pair, then back to A1.",
+                          "Primary horizontal pull, right beside the rack. Load a second bar on the floor for it if one's free: stripping plates between bench and row every round kills the superset. Balances pressing volume, builds thick lats and mid-back. Rest 90s after the pair, then back to A1.",
                           logAs: .name("Barbell Bent-Over Row"))
                 ]),
                 GroupBlock(label: "Superset B · No rest B1→B2 · 60s after pair · One bench", exercises: [

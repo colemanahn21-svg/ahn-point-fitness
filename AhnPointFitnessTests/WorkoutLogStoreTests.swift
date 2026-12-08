@@ -65,6 +65,17 @@ final class WorkoutLogStoreTests: XCTestCase {
         XCTAssertTrue(sets(log, "Leg Press").isEmpty)
     }
 
+    func testSavingANewLogWithNothingTypedInsertsNothing() throws {
+        var sheet = SetSheet()
+        sheet["Leg Curl", .weight, 1] = "   "
+        XCTAssertThrowsError(try WorkoutLogStore.save(
+            sheet, exercises: [LoggableExercise("Leg Curl", 3)],
+            day: .tue, date: TestSupport.etDate(2026, 6, 2), existing: nil, in: ctx)) {
+            XCTAssertTrue($0 is WorkoutLogStore.NothingToSave)
+        }
+        XCTAssertEqual(try allLogs().count, 0)
+    }
+
     // MARK: Editing
 
     func testEditingKeepsSetsOfLiftsNoLongerProgrammed() throws {

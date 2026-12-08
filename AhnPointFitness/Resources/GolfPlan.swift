@@ -147,7 +147,7 @@ enum GolfPlan {
             ]),
             GolfBlock(id: "driver-2", title: "2. Speed Sets", minutes: 10, drills: [
                 .init("driver-2a", "Max-Intent Drives", ["3×5", "60-90s rest", "Ignore dispersion"],
-                      "While you're fresh. As hard as you can without falling over, no swing thoughts. Log peak ball speed and top club speed: this is the weekly speed test for the home work.")
+                      "While you're fresh. As hard as you can without falling over, no swing thoughts. Log peak ball speed and top club speed: this is the weekly speed test for the home work. Keep it on the same day each week (Friday after Friday's lift and Saturday after Saturday's conditioning aren't the same legs), or the numbers won't compare.")
             ]),
             GolfBlock(id: "driver-3", title: "3. 3-Wood", minutes: 15, drills: [
                 .init("driver-3a", "Tee vs Mat", ["5 off a low tee", "10 off the mat", "Log carry"],

@@ -18,9 +18,11 @@ extension Programme {
                 ],
                 note: "This is the week's aerobic base — steady Zone 2, no pushes. Intervals live on Mon/Thu."
             ),
-            .saunaNote("🧖 SAUNA: 20 min infrared. Come in just for this if skipping cardio. Deepest recovery day — promotes parasympathetic activation."),
+            .saunaNote("SAUNA: 20 min infrared. Come in just for this if skipping cardio. Deepest recovery day — promotes parasympathetic activation."),
             .infoBlock(title: nil,
                        body: "Tonight's stretch is the Golf Rotation Flow: the mid-week thoracic dose between Monday's pressing and Thursday's overhead work."),
+            .infoBlock(title: "TrackMan",
+                       body: "Irons 125+ and Speed at Home are in the Golf tab. The sim hour is on top of the Zone 2, never instead of it."),
             .stretchLink
         ]
     )
