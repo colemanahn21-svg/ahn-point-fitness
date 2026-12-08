@@ -1,6 +1,9 @@
 import SwiftUI
 
+/// Opened from the top bar's button (the tab slot went to Golf).
 struct MoreView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -17,6 +20,11 @@ struct MoreView: View {
             }
             .navigationTitle("More")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 

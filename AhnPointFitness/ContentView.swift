@@ -7,23 +7,28 @@ struct ContentView: View {
         case "lifts": return .lifts
         case "log": return .log
         case "stretch": return .stretch
-        case "more": return .more
+        case "golf": return .golf
         default: return .today
         }
     }()
+    /// More lives behind the top bar's button; `-launchTab more` opens it.
+    @State private var showMore = UserDefaults.standard.string(forKey: "launchTab") == "more"
     @State private var keyboardHeight: CGFloat = 0
     @StateObject private var restTimer = RestTimerState()
     @StateObject private var stretchSession = StretchSessionState()
+    @StateObject private var golfLog = GolfLogStore()
+    @EnvironmentObject private var whoopAuth: WhoopAuth
+    @Environment(\.modelContext) private var modelContext
 
     enum Tab: Hashable {
-        case today, lifts, log, stretch, more
+        case today, lifts, log, stretch, golf
     }
 
     var body: some View {
         ZStack(alignment: .top) {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
-                TopBar()
+                TopBar { showMore = true }
                 TabView(selection: $selected) {
                     ScrollableTab { TodayView() }
                         .tabItem { Label("Today", systemImage: "clock") }
@@ -41,15 +46,24 @@ struct ContentView: View {
                         .tabItem { Label("Stretch", systemImage: "figure.flexibility") }
                         .tag(Tab.stretch)
 
-                    MoreView()
-                        .tabItem { Label("More", systemImage: "ellipsis.circle") }
-                        .tag(Tab.more)
+                    ScrollableTab { GolfView() }
+                        .tabItem { Label("Golf", systemImage: "figure.golf") }
+                        .tag(Tab.golf)
                 }
                 .tint(Theme.accent)
             }
         }
         .environmentObject(restTimer)
         .environmentObject(stretchSession)
+        .environmentObject(golfLog)
+        .sheet(isPresented: $showMore) {
+            MoreView()
+                .environmentObject(restTimer)
+                .environmentObject(stretchSession)
+                .environmentObject(golfLog)
+                .environmentObject(whoopAuth)
+                .modelContext(modelContext)
+        }
         .overlay(alignment: .bottomLeading) {
             if restTimer.isRunning {
                 HStack(spacing: 8) {
@@ -147,6 +161,7 @@ private struct ScrollableTab<Content: View>: View {
 }
 
 private struct TopBar: View {
+    let openMore: () -> Void
     @AppStorage(CycleModel.storageKey) private var cycleStartRaw: Double = 0
 
     private var subtitle: String {
@@ -167,6 +182,33 @@ private struct TopBar: View {
     }
 
     var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            titleBlock
+            Spacer(minLength: 8)
+            Button(action: openMore) {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("More")
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 10)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(
+            Theme.background.opacity(0.92)
+                .background(.ultraThinMaterial)
+        )
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Theme.border).frame(height: 1)
+        }
+    }
+
+    private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 Text("AHN POINT ")
@@ -181,21 +223,11 @@ private struct TopBar: View {
                 .font(Typography.cardSubtitle)
                 .foregroundStyle(Theme.text2)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(
-            Theme.background.opacity(0.92)
-                .background(.ultraThinMaterial)
-        )
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Theme.border).frame(height: 1)
-        }
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(WhoopAuth())
         .preferredColorScheme(.light)
 }
