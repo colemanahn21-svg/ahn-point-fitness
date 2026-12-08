@@ -9,6 +9,7 @@ struct TrackmanSheet: View {
     @Environment(\.openURL) private var openURL
 
     @State private var code: TrackmanDeviceCode?
+    @State private var copied = false
     @State private var waiting: Task<Void, Never>?
     @State private var activities: [TrackmanActivity]?
     @State private var loading = false
@@ -78,11 +79,28 @@ struct TrackmanSheet: View {
                 Text("Your code")
                     .font(Typography.bodySm)
                     .foregroundStyle(Theme.text3)
-                Text(code.userCode)
-                    .font(.system(size: 28, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Theme.text)
-                    .padding(.bottom, 8)
-                Text("The TrackMan page should show the same code. Approve it there, then come back here.")
+                HStack(alignment: .center) {
+                    Text(code.userCode)
+                        .font(.system(size: 28, weight: .bold, design: .monospaced))
+                        .foregroundStyle(Theme.text)
+                        .textSelection(.enabled)
+                    Spacer(minLength: 8)
+                    Button {
+                        UIPasteboard.general.string = code.userCode
+                        copied = true
+                    } label: {
+                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Theme.accentBg)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.bottom, 8)
+                Text("The TrackMan page should show the same code; if it asks for one, paste it. Approve it there, then come back here.")
                     .font(Typography.bodySm)
                     .foregroundStyle(Theme.text2)
                 HStack(spacing: 8) {
@@ -93,7 +111,11 @@ struct TrackmanSheet: View {
                 }
                 .padding(.top, 8)
             }
-            primaryButton("Open TrackMan Login") { openURL(code.loginURL) }
+            primaryButton("Copy Code and Open TrackMan Login") {
+                UIPasteboard.general.string = code.userCode
+                copied = true
+                openURL(code.loginURL)
+            }
         } else {
             primaryButton(loading ? "Getting a Code" : "Connect TrackMan") {
                 Task { await startSignIn() }
@@ -108,6 +130,7 @@ struct TrackmanSheet: View {
         defer { loading = false }
         do {
             let c = try await auth.requestCode()
+            copied = false
             code = c
             waiting?.cancel()
             waiting = Task {

@@ -126,6 +126,16 @@ final class TrackmanImportTests: XCTestCase {
         XCTAssertEqual(page.me.activities.items.first?.strokeCount, 48)
     }
 
+    /// Approving in Safari suspends the app; those errors must not end sign-in.
+    func testDroppedConnectionsAreRetriedOthersAreNot() {
+        XCTAssertTrue(TrackmanAuth.isTransient(URLError(.networkConnectionLost)))
+        XCTAssertTrue(TrackmanAuth.isTransient(URLError(.notConnectedToInternet)))
+        XCTAssertTrue(TrackmanAuth.isTransient(URLError(.timedOut)))
+        XCTAssertFalse(TrackmanAuth.isTransient(URLError(.cancelled)))
+        XCTAssertFalse(TrackmanAuth.isTransient(URLError(.badServerResponse)))
+        XCTAssertFalse(TrackmanAuth.isTransient(TrackmanError.loginExpired))
+    }
+
     // MARK: Store
 
     @MainActor

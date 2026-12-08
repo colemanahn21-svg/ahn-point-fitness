@@ -143,7 +143,17 @@ struct TrackmanClient {
         return node
     }
 
+    /// One retry for a dropped connection (the app was in the background).
     private func run<T: Decodable>(_ query: String, _ variables: [String: Any]) async throws -> T {
+        do {
+            return try await authorized(query, variables)
+        } catch where TrackmanAuth.isTransient(error) {
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+            return try await authorized(query, variables)
+        }
+    }
+
+    private func authorized<T: Decodable>(_ query: String, _ variables: [String: Any]) async throws -> T {
         do {
             return try await send(query, variables, token: try await auth.accessToken())
         } catch let TrackmanError.http(status, _) where status == 401 {

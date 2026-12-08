@@ -66,7 +66,7 @@ final class TrackmanAuth: ObservableObject {
 
     init(session: URLSession = .shared) {
         self.session = session
-        isConnected = Self.load(Key.refresh) != nil
+        isConnected = Self.load(Key.refresh) != nil || Self.load(Key.access) != nil
     }
 
     // MARK: Sign-in
@@ -95,15 +95,24 @@ final class TrackmanAuth: ObservableObject {
 
     /// Polls until the user approves on TrackMan's page, then stores tokens.
     /// Cancelling the task stops the polling.
+    ///
+    /// Approving means switching to Safari, and iOS suspends this app there:
+    /// a poll in flight dies with "The network connection was lost." Those
+    /// errors are skipped, so polling picks up again on return.
     func waitForApproval(_ code: TrackmanDeviceCode) async throws {
         var interval = code.interval
         while Date() < code.expiresAt {
             try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
-            let (data, status) = try await postRaw(TrackmanConfig.tokenEndpoint, [
-                "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
-                "client_id": TrackmanConfig.clientID,
-                "device_code": code.deviceCode,
-            ])
+            let data: Data, status: Int
+            do {
+                (data, status) = try await postRaw(TrackmanConfig.tokenEndpoint, [
+                    "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+                    "client_id": TrackmanConfig.clientID,
+                    "device_code": code.deviceCode,
+                ])
+            } catch where Self.isTransient(error) {
+                continue
+            }
             if (200..<300).contains(status) {
                 try store(try JSONDecoder().decode(TokenResponse.self, from: data))
                 isConnected = true
@@ -141,7 +150,12 @@ final class TrackmanAuth: ObservableObject {
     }
 
     private func refresh() async throws -> String {
-        guard let refresh = Self.load(Key.refresh) else { throw TrackmanError.notConnected }
+        guard let refresh = Self.load(Key.refresh) else {
+            // Signed in without a refresh token: once the access token
+            // expires, the only way back is signing in again.
+            disconnect()
+            throw TrackmanError.notConnected
+        }
         let (data, status) = try await postRaw(TrackmanConfig.tokenEndpoint, [
             "grant_type": "refresh_token",
             "client_id": TrackmanConfig.clientID,
@@ -169,6 +183,15 @@ final class TrackmanAuth: ObservableObject {
         // Keep the old refresh token if a refresh response omits a new one.
         if let r = t.refresh_token { try Self.save(Key.refresh, r) }
         try Self.save(Key.expiresAt, String(Date().timeIntervalSince1970 + t.expires_in))
+    }
+
+    /// Network failures worth retrying: the app was suspended mid-request,
+    /// or the phone briefly lost signal.
+    nonisolated static func isTransient(_ error: Error) -> Bool {
+        guard let e = error as? URLError else { return false }
+        return [.networkConnectionLost, .notConnectedToInternet, .timedOut,
+                .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed,
+                .dataNotAllowed, .backgroundSessionWasDisconnected].contains(e.code)
     }
 
     nonisolated static func oauthError(_ data: Data) -> String? {
