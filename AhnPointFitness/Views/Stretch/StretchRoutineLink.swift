@@ -19,7 +19,7 @@ struct StretchRoutineLink: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Run guided session")
+                    Text("Stretch")
                         .font(Typography.exerciseName)
                         .foregroundStyle(Theme.orange)
                     Text("\(routine.steps.count) stretches · \(routine.durationLabel) · in the Stretch tab")
