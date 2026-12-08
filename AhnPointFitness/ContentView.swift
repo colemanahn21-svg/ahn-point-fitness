@@ -17,6 +17,7 @@ struct ContentView: View {
     @StateObject private var restTimer = RestTimerState()
     @StateObject private var stretchSession = StretchSessionState()
     @StateObject private var golfLog = GolfLogStore()
+    @StateObject private var trackman = TrackmanAuth()
     @EnvironmentObject private var whoopAuth: WhoopAuth
     @Environment(\.modelContext) private var modelContext
 
@@ -56,6 +57,7 @@ struct ContentView: View {
         .environmentObject(restTimer)
         .environmentObject(stretchSession)
         .environmentObject(golfLog)
+        .environmentObject(trackman)
         .sheet(isPresented: $showMore) {
             MoreView()
                 .environmentObject(restTimer)

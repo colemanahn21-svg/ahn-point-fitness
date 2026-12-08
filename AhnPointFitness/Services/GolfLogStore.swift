@@ -9,6 +9,9 @@ struct GolfLog: Codable, Identifiable, Equatable {
     /// Keyed by `GolfMetric.id`.
     var values: [String: Double]
     var note: String = ""
+    /// The TrackMan activity this was imported from. Optional, so files
+    /// written before the import existed still decode (still version 1).
+    var trackmanID: String? = nil
 }
 
 /// Golf logs live in their own JSON file, apart from the SwiftData store,
@@ -39,6 +42,11 @@ final class GolfLogStore: ObservableObject {
 
     func logs(for sessionID: String) -> [GolfLog] {
         logs.filter { $0.sessionID == sessionID }
+    }
+
+    /// Whether a TrackMan activity has already been logged.
+    func hasImported(_ trackmanID: String) -> Bool {
+        logs.contains { $0.trackmanID == trackmanID }
     }
 
     /// The latest log of this session in the ET calendar week containing `date`.

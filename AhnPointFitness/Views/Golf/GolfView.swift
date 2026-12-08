@@ -5,7 +5,9 @@ import Charts
 struct GolfView: View {
     @EnvironmentObject private var store: GolfLogStore
     @EnvironmentObject private var stretchSession: StretchSessionState
+    @EnvironmentObject private var trackman: TrackmanAuth
     @State private var detail: GolfSession?
+    @State private var showTrackman = false
     @State private var logging: LogTarget?
     @State private var deleteError: String?
     @State private var showHome = false
@@ -32,6 +34,8 @@ struct GolfView: View {
 
             GolfHomeCard(routine: GolfPlan.homeSpeed) { showHome = true }
 
+            TrackmanCard(connected: trackman.isConnected) { showTrackman = true }
+
             Button {
                 logging = LogTarget(id: GolfPlan.session(for: today)?.id ?? GolfPlan.irons.id)
             } label: {
@@ -57,6 +61,11 @@ struct GolfView: View {
             GolfSessionDetail(session: s)
                 .environmentObject(store)
                 .environmentObject(stretchSession)
+        }
+        .sheet(isPresented: $showTrackman) {
+            TrackmanSheet()
+                .environmentObject(trackman)
+                .environmentObject(store)
         }
         .sheet(isPresented: $showHome) {
             GolfHomeSheet(routine: GolfPlan.homeSpeed)
@@ -269,6 +278,45 @@ struct GolfHomeSheet: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - TrackMan
+
+struct TrackmanCard: View {
+    let connected: Bool
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 28, height: 28)
+                    .background(Theme.accentBg)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(connected ? "Import from TrackMan" : "Connect TrackMan")
+                        .font(Typography.cardTitle)
+                        .foregroundStyle(Theme.text)
+                    Text(connected ? "Pick a session, check the numbers, save" : "Fill the log from your TrackMan account")
+                        .font(Typography.cardSubtitle)
+                        .foregroundStyle(Theme.text3)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.text3)
+            }
+            .padding(Theme.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
+            .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).stroke(Theme.border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 10)
     }
 }
 

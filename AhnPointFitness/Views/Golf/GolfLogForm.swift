@@ -1,10 +1,21 @@
 import SwiftUI
 
-/// Logs one TrackMan session. Every number is optional.
+/// A TrackMan activity to fill the form from.
+struct GolfPrefill {
+    let trackmanID: String
+    let date: Date
+    let summary: String
+    let detail: TrackmanActivityDetail
+}
+
+/// Logs one TrackMan session. Every number is optional. With a prefill, the
+/// numbers come from TrackMan and follow the session picker; check them,
+/// fill in what's blank, then save.
 struct GolfLogForm: View {
     @EnvironmentObject private var store: GolfLogStore
     @Environment(\.dismiss) private var dismiss
     @State var sessionID: String
+    var prefill: GolfPrefill? = nil
     @State private var date = Date()
     @State private var text: [String: String] = [:]
     @State private var note = ""
@@ -46,7 +57,9 @@ struct GolfLogForm: View {
                 } header: {
                     Text("Numbers")
                 } footer: {
-                    Text("All optional. Leave blank what you didn't track.")
+                    Text(prefill == nil
+                         ? "All optional. Leave blank what you didn't track."
+                         : "Filled from TrackMan. Check them, and add what's blank (greens on a practice session, penalties).")
                 }
 
                 Section("Note") {
@@ -71,12 +84,30 @@ struct GolfLogForm: View {
                     Button("Done") { focused = nil }
                 }
             }
+            .onAppear {
+                if let prefill, text.isEmpty {
+                    date = min(prefill.date, Date())
+                    note = prefill.summary
+                    fill(from: prefill)
+                }
+            }
+            .onChange(of: sessionID) { _, _ in
+                if let prefill { fill(from: prefill) }
+            }
             .alert("Not saved", isPresented: Binding(get: { error != nil },
                                                      set: { if !$0 { error = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(error ?? "")
             }
+        }
+    }
+
+    private func fill(from prefill: GolfPrefill) {
+        let values = TrackmanImport.values(prefill.detail, for: sessionID)
+        text = [:]
+        for m in session.metrics {
+            if let v = values[m.id] { text[m.id] = GolfFormat.number(v, decimals: m.decimals) }
         }
     }
 
@@ -100,7 +131,8 @@ struct GolfLogForm: View {
             values[m.id] = v
         }
         let log = GolfLog(date: date, sessionID: sessionID, values: values,
-                          note: note.trimmingCharacters(in: .whitespacesAndNewlines))
+                          note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+                          trackmanID: prefill?.trackmanID)
         do {
             try store.add(log)
             dismiss()
