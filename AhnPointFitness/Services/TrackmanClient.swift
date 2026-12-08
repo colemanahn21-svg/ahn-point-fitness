@@ -36,9 +36,10 @@ struct TrackmanActivityDetail: Decodable, Equatable {
     let strokes: [Stroke]?
     let score: Double?
     let scorecard: Scorecard?
+    let course: Course?
 
     enum CodingKeys: String, CodingKey {
-        case id, time, strokes, score, scorecard
+        case id, time, strokes, score, scorecard, course
         case typename = "__typename"
     }
 
@@ -59,6 +60,10 @@ struct TrackmanActivityDetail: Decodable, Equatable {
         let side: Double?           // m, right positive
         let carrySide: Double?
         let totalSide: Double?
+    }
+
+    struct Course: Decodable, Equatable {
+        let displayName: String?
     }
 
     struct Scorecard: Decodable, Equatable {
@@ -87,7 +92,7 @@ private struct GraphQLEnvelope<T: Decodable>: Decodable {
 @MainActor
 struct TrackmanClient {
     let auth: TrackmanAuth
-    var session: URLSession = .shared
+    var session: URLSession = TrackmanConfig.session
 
     static let activitiesQuery = """
     query Activities($timeFrom: DateTime, $take: Int) {
@@ -115,6 +120,7 @@ struct TrackmanClient {
         }
         ... on CombineTestActivity { score }
         ... on CoursePlayActivity {
+          course { displayName }
           scorecard { toPar numberOfHolesPlayed stat { fairwayHitFairway greenInRegulation doubleBogeys tripleBogeysOrWorse } }
         }
       }
@@ -181,7 +187,10 @@ struct TrackmanClient {
         do {
             env = try decoder.decode(GraphQLEnvelope<T>.self, from: body)
         } catch {
+            #if DEBUG
+            // Debug builds only: the body is account data.
             print("TrackMan decode error: \(error)\n\(String(data: body, encoding: .utf8) ?? "")")
+            #endif
             throw error
         }
         if let data = env.data, env.errors?.isEmpty ?? true { return data }

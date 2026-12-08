@@ -70,6 +70,7 @@ final class TrackmanImportTests: XCTestCase {
     func testCoursePlayMapsTheScorecard() throws {
         let d = try detail(#"""
         {"data":{"node":{"__typename":"CoursePlayActivity","id":"R1","time":"2026-12-13T18:00:00Z",
+          "course":{"displayName":"Sample Links"},
           "scorecard":{"toPar":-1,"numberOfHolesPlayed":11,
             "stat":{"fairwayHitFairway":5,"greenInRegulation":7,"doubleBogeys":1,"tripleBogeysOrWorse":1}}}}}
         """#)
@@ -81,6 +82,13 @@ final class TrackmanImportTests: XCTestCase {
         XCTAssertEqual(v["greens"], 7)
         XCTAssertEqual(v["doubles"], 2)
         XCTAssertNil(v["penalties"])
+        XCTAssertEqual(TrackmanImport.summary(d, label: "Course Play"), "TrackMan Course Play · Sample Links",
+                       "the course name goes in the note so rounds on different courses can be told apart")
+    }
+
+    func testPracticeSummaryHasShotCountAndNoCourse() throws {
+        let d = try detail(session([stroke("7Iron", #""carry":150"#), stroke("8Iron", #""carry":140"#)]))
+        XCTAssertEqual(TrackmanImport.summary(d, label: "Simulator"), "TrackMan Simulator · 2 shots")
     }
 
     /// Every key the import writes must be a metric of that session, or the
@@ -134,6 +142,23 @@ final class TrackmanImportTests: XCTestCase {
         XCTAssertFalse(TrackmanAuth.isTransient(URLError(.cancelled)))
         XCTAssertFalse(TrackmanAuth.isTransient(URLError(.badServerResponse)))
         XCTAssertFalse(TrackmanAuth.isTransient(TrackmanError.loginExpired))
+    }
+
+    /// The page the password is typed on must be TrackMan's, over HTTPS.
+    func testOnlyTrackmanHTTPSLoginPagesAreOpened() {
+        XCTAssertTrue(TrackmanConfig.isTrustedLoginURL(URL(string: "https://login.trackmangolf.com/device?userCode=1")!))
+        XCTAssertFalse(TrackmanConfig.isTrustedLoginURL(URL(string: "http://login.trackmangolf.com/device")!))
+        XCTAssertFalse(TrackmanConfig.isTrustedLoginURL(URL(string: "https://trackmangolf.com.evil.example/device")!))
+        XCTAssertFalse(TrackmanConfig.isTrustedLoginURL(URL(string: "https://eviltrackmangolf.com/device")!))
+    }
+
+    func testEveryEndpointIsHTTPS() {
+        for e in [TrackmanConfig.deviceEndpoint, TrackmanConfig.tokenEndpoint,
+                  TrackmanConfig.revocationEndpoint, TrackmanConfig.graphQLEndpoint] {
+            XCTAssertEqual(URL(string: e)?.scheme, "https", e)
+        }
+        XCTAssertNil(TrackmanConfig.session.configuration.urlCache)
+        XCTAssertNil(TrackmanConfig.session.configuration.httpCookieStorage)
     }
 
     // MARK: Store

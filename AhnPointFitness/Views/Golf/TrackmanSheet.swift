@@ -244,12 +244,11 @@ struct TrackmanSheet: View {
         defer { opening = nil }
         do {
             let detail = try await TrackmanClient(auth: auth).detail(id: a.id)
-            let shots = detail.strokes.map { " · \($0.count) shots" } ?? ""
             prefill = PrefillTarget(
                 id: a.id,
                 sessionID: TrackmanImport.guessSession(detail),
                 prefill: GolfPrefill(trackmanID: a.id, date: a.time,
-                                     summary: "TrackMan \(a.label)\(shots)", detail: detail))
+                                     summary: TrackmanImport.summary(detail, label: a.label), detail: detail))
         } catch {
             self.error = error.localizedDescription
         }

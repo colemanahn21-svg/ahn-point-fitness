@@ -15,11 +15,32 @@ enum TrackmanConfig {
     static let authority = "https://login.trackmangolf.com"
     static let deviceEndpoint = authority + "/connect/deviceauthorization"
     static let tokenEndpoint = authority + "/connect/token"
+    static let revocationEndpoint = authority + "/connect/revocation"
     static let graphQLEndpoint = "https://api.trackmangolf.com/graphql"
     /// The TrackMan Golf app's public client (see docs: l3wi/apiman protocol.md).
     static let clientID = "old-golf-app.c686e909-5102-45ac-9860-8d0b789073ae"
     static let scopes = "openid offline_access profile https://auth.trackman.com/dr/simulate https://auth.trackman.com/dr/cloud https://auth.trackman.com/login/autoconsent"
     static let keychainService = "com.ahnpoint.trackman"
+
+    /// HTTPS only (App Transport Security, TLS 1.2+), and nothing kept on
+    /// disk: no response cache and no cookies. Tokens live only in the Keychain.
+    static let session: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.urlCache = nil
+        c.httpCookieStorage = nil
+        c.httpShouldSetCookies = false
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        c.tlsMinimumSupportedProtocolVersion = .TLSv12
+        c.timeoutIntervalForRequest = 30
+        return URLSession(configuration: c)
+    }()
+
+    /// The sign-in page must be TrackMan's own, over HTTPS, since it is where
+    /// the password gets typed.
+    static func isTrustedLoginURL(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else { return false }
+        return host == "trackmangolf.com" || host.hasSuffix(".trackmangolf.com")
+    }
 }
 
 enum TrackmanError: LocalizedError {
@@ -64,7 +85,7 @@ final class TrackmanAuth: ObservableObject {
         static let expiresAt = "expires_at"
     }
 
-    init(session: URLSession = .shared) {
+    init(session: URLSession = TrackmanConfig.session) {
         self.session = session
         isConnected = Self.load(Key.refresh) != nil || Self.load(Key.access) != nil
     }
@@ -85,8 +106,9 @@ final class TrackmanAuth: ObservableObject {
             "scope": TrackmanConfig.scopes,
         ])
         let r = try JSONDecoder().decode(Response.self, from: data)
-        guard let url = URL(string: r.verification_uri_complete ?? r.verification_uri) else {
-            throw TrackmanError.api("no login page in the sign-in response")
+        guard let url = URL(string: r.verification_uri_complete ?? r.verification_uri),
+              TrackmanConfig.isTrustedLoginURL(url) else {
+            throw TrackmanError.api("the sign-in page isn't a TrackMan HTTPS page, so it won't be opened")
         }
         return TrackmanDeviceCode(deviceCode: r.device_code, userCode: r.user_code, loginURL: url,
                                   expiresAt: Date().addingTimeInterval(r.expires_in),
@@ -129,9 +151,20 @@ final class TrackmanAuth: ObservableObject {
         throw TrackmanError.loginExpired
     }
 
+    /// Forgets the tokens here and, best effort, revokes the refresh token
+    /// at TrackMan so it stops working everywhere.
     func disconnect() {
+        let refresh = Self.load(Key.refresh)
         for k in [Key.access, Key.refresh, Key.expiresAt] { Self.delete(k) }
         isConnected = false
+        guard let refresh else { return }
+        Task {
+            _ = try? await postRaw(TrackmanConfig.revocationEndpoint, [
+                "client_id": TrackmanConfig.clientID,
+                "token": refresh,
+                "token_type_hint": "refresh_token",
+            ])
+        }
     }
 
     // MARK: Tokens

@@ -26,6 +26,18 @@ enum TrackmanImport {
         }
     }
 
+    /// The log note an import starts with: the activity, the shot count,
+    /// and for a round the course, so scores from different courses can be
+    /// told apart later.
+    static func summary(_ d: TrackmanActivityDetail, label: String) -> String {
+        var parts = ["TrackMan \(label)"]
+        if let name = d.course?.displayName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+            parts.append(name)
+        }
+        if let strokes = d.strokes, !strokes.isEmpty { parts.append("\(strokes.count) shots") }
+        return parts.joined(separator: " · ")
+    }
+
     /// Values keyed by `GolfMetric.id` for the given session.
     static func values(_ d: TrackmanActivityDetail, for sessionID: String) -> [String: Double] {
         var v: [String: Double] = [:]
