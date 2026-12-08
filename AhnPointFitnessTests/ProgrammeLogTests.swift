@@ -5,7 +5,6 @@ import XCTest
 final class ProgrammeLogTests: XCTestCase {
     private var allDefs: [(ProgrammeDay, ExerciseDef)] {
         ProgrammeDay.allCases.flatMap { day in Programme.exerciseDefs(for: day).map { (day, $0) } }
-            + LiftVariant.allCases.map { (.tue, $0.def) }
     }
 
     /// A lettered exercise ("A1. ", "B. ", "P2. ") must say whether it is
@@ -29,10 +28,8 @@ final class ProgrammeLogTests: XCTestCase {
 
     func testLogNamesAreUniqueWithinADay() {
         for day in LogContent.orderedDays {
-            for variant in LiftVariant.allCases {
-                let names = Programme.loggable(for: day, variant: variant).map(\.name)
-                XCTAssertEqual(names.count, Set(names).count, "\(day) \(variant)")
-            }
+            let names = Programme.loggable(for: day).map(\.name)
+            XCTAssertEqual(names.count, Set(names).count, "\(day)")
         }
     }
 
@@ -56,18 +53,42 @@ final class ProgrammeLogTests: XCTestCase {
         XCTAssertNil(Programme.loggable(ExerciseDef("y", "B. Y", ["3×5"], nil, logAs: .notLogged)))
     }
 
-    func testVariantResolve() {
-        XCTAssertEqual(LiftVariant.resolve(stored: "Trap Bar Squat"), .trapBar)
-        XCTAssertEqual(LiftVariant.resolve(stored: "Barbell Back Squat"), .backSquat)
-        XCTAssertEqual(LiftVariant.resolve(stored: ""), .backSquat)
-        XCTAssertEqual(LiftVariant.resolve(stored: "junk"), .backSquat)
-        XCTAssertEqual(LiftVariant.storageKey, "tueLiftAVariant")
-        XCTAssertEqual(LiftVariant.allCases.map(\.rawValue), ["Trap Bar Squat", "Barbell Back Squat"])
+    /// Every lift day opens with an explosive power primer before the main
+    /// lifts; the hard conditioning comes at the end.
+    func testEveryLiftDayStartsWithAPowerPrimer() {
+        for day in LogContent.orderedDays {
+            let firstGroup = Programme.content(for: day).sections.lazy.compactMap { section -> GroupBlock? in
+                if case .groups(let blocks) = section { return blocks.first }
+                return nil
+            }.first
+            XCTAssertEqual(firstGroup?.labelColor, .orange, "\(day): first block should be the power primer")
+        }
     }
 
-    func testVariantCardsShowTheirOwnLift() {
-        XCTAssertEqual(LiftVariant.trapBar.def.name, "A. Trap Bar Squat (low handles)")
-        XCTAssertEqual(LiftVariant.backSquat.def.name, "A. Barbell Back Squat")
-        for v in LiftVariant.allCases { XCTAssertEqual(v.def.id, LiftVariant.slotID) }
+    /// The building gym has no trap bar or kettlebells, and its med balls
+    /// bounce, so nothing may call for them.
+    func testProgrammeOnlyUsesTheBuildingGymsEquipment() {
+        var text: [String] = []
+        for day in ProgrammeDay.allCases {
+            for section in Programme.content(for: day).sections {
+                switch section {
+                case .groups(let blocks):
+                    for b in blocks { text.append(b.label ?? ""); for e in b.exercises { text += [e.name, e.rationale ?? ""] } }
+                case .abCircuit(let title, let label, let items):
+                    text += [title, label]; for e in items { text += [e.name, e.rationale ?? ""] }
+                case .hiftFinisher(let title, let heading, let body, let footer),
+                     .conditioningCircuit(let title, let heading, let body, let footer):
+                    text += [title, heading, body, footer]
+                default: break
+                }
+            }
+        }
+        XCTAssertGreaterThan(text.count, 100)
+        for line in text {
+            for banned in ["Kettlebell", "Trap Bar", "Med Ball Rotational Slam", "Med Ball Overhead Slam"] {
+                XCTAssertFalse(line.localizedCaseInsensitiveContains(banned), "the gym has no \(banned): \(line)")
+            }
+            XCTAssertNil(line.range(of: #"\bKB\b"#, options: .regularExpression), "the gym has no kettlebells: \(line)")
+        }
     }
 }

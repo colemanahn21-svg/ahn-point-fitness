@@ -3,37 +3,23 @@ import SwiftUI
 struct ExerciseRow: View {
     let exercise: ExerciseDef
     @State private var expanded = false
-    @AppStorage(LiftVariant.storageKey) private var tueLiftAVariant: String = LiftVariant.fallback.rawValue
-
-    private var activeVariant: LiftVariant { LiftVariant.resolve(stored: tueLiftAVariant) }
-
-    // Substitute the active variant's ExerciseDef when this row is the
-    // Tuesday Lift A slot. Keeps the Lifts plan and Log tab synchronised.
-    private var displayedExercise: ExerciseDef {
-        guard exercise.id == LiftVariant.slotID else { return exercise }
-        return activeVariant.def
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if exercise.id == LiftVariant.slotID {
-                tueLiftAVariantToggle
-            }
-
             Button {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                     expanded.toggle()
                 }
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(displayedExercise.name)
+                    Text(exercise.name)
                         .font(Typography.exerciseName)
                         .foregroundStyle(Theme.text)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if !displayedExercise.chips.isEmpty {
-                        FlowChips(chips: displayedExercise.chips)
+                    if !exercise.chips.isEmpty {
+                        FlowChips(chips: exercise.chips)
                     }
-                    if expanded, let why = displayedExercise.rationale {
+                    if expanded, let why = exercise.rationale {
                         Text(why)
                             .font(Typography.bodySm)
                             .italic()
@@ -52,33 +38,6 @@ struct ExerciseRow: View {
             .buttonStyle(.plain)
         }
         .padding(.bottom, 6)
-    }
-
-    @ViewBuilder
-    private var tueLiftAVariantToggle: some View {
-        HStack(spacing: 6) {
-            ForEach(LiftVariant.allCases) { option in
-                Button {
-                    withAnimation(.easeInOut(duration: 0.15)) {
-                        tueLiftAVariant = option.rawValue
-                    }
-                } label: {
-                    Text(option.rawValue)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(activeVariant == option ? .white : Theme.text2)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
-                        .background(activeVariant == option ? Theme.accent : Theme.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(activeVariant == option ? Theme.accent : Theme.border, lineWidth: 1)
-                        )
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.bottom, 2)
     }
 }
 

@@ -67,7 +67,7 @@ final class WorkoutLogStoreTests: XCTestCase {
 
     // MARK: Editing
 
-    func testEditingKeepsTheOtherVariantsSets() throws {
+    func testEditingKeepsSetsOfLiftsNoLongerProgrammed() throws {
         let day = TestSupport.etDate(2026, 6, 2, hour: 0)
         let existing = TestSupport.makeLog(in: ctx, date: day, day: "tue", sets: [
             ("Trap Bar Squat", 1, 315, 5),
@@ -81,7 +81,7 @@ final class WorkoutLogStoreTests: XCTestCase {
         sheet["Barbell Back Squat", .reps, 1] = "6"
         sheet["Romanian Deadlift", .weight, 1] = "235"
 
-        let exercises = Programme.loggable(for: .tue, variant: .backSquat)
+        let exercises = Programme.loggable(for: .tue)
         XCTAssertEqual(exercises.first?.name, "Barbell Back Squat")
         let found = WorkoutLogStore.log(for: .tue, on: TestSupport.etDate(2026, 6, 2, hour: 18), in: try allLogs())
         XCTAssertTrue(found === existing)

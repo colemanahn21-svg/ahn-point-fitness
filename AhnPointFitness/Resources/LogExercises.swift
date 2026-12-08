@@ -19,35 +19,6 @@ enum LogContent {
     ]
 }
 
-/// Tuesday Lift A: Trap Bar Squat or Barbell Back Squat, chosen in the Log
-/// tab or on the Tuesday card in Lifts and stored in AppStorage. Each
-/// variant is logged under its own name, so each keeps its own history.
-enum LiftVariant: String, CaseIterable, Identifiable {
-    // Raw values are the log names and the stored AppStorage values: never rename.
-    case trapBar = "Trap Bar Squat"
-    case backSquat = "Barbell Back Squat"
-
-    var id: String { rawValue }
-
-    static let storageKey = "tueLiftAVariant"
-    /// Used when nothing valid is stored.
-    static let fallback: LiftVariant = .backSquat
-    /// The programme slot the variant replaces.
-    static let slotID = "tue-a"
-
-    /// The one place the stored value is turned into a variant.
-    static func resolve(stored: String) -> LiftVariant {
-        LiftVariant(rawValue: stored) ?? fallback
-    }
-
-    var def: ExerciseDef {
-        switch self {
-        case .trapBar: return Programme.tueLiftATrapBar
-        case .backSquat: return Programme.tueLiftABackSquat
-        }
-    }
-}
-
 extension Programme {
     static func content(for day: ProgrammeDay) -> DayContent {
         switch day {
@@ -73,13 +44,9 @@ extension Programme {
     }
 
     /// What the Log tab offers for a day: the day's logged exercises in
-    /// programme order. With a variant, Tuesday's Lift A slot is that
-    /// variant; without one, the day as written (Trap Bar Squat).
-    static func loggable(for day: ProgrammeDay, variant: LiftVariant? = nil) -> [LoggableExercise] {
-        exerciseDefs(for: day).compactMap { def in
-            let def = (variant != nil && def.id == LiftVariant.slotID) ? variant!.def : def
-            return loggable(def)
-        }
+    /// programme order.
+    static func loggable(for day: ProgrammeDay) -> [LoggableExercise] {
+        exerciseDefs(for: day).compactMap(loggable)
     }
 
     /// The log entry for one exercise, or nil when it isn't logged.

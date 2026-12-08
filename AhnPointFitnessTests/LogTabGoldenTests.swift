@@ -15,16 +15,16 @@ final class LogTabGoldenTests: XCTestCase {
         ("Half-Kneeling Cable Chop", 3),
         ("Face Pulls", 3),
     ]
-    private static func tue(liftA: String) -> [(String, Int)] {
-        [
-            (liftA, 4),
-            ("Romanian Deadlift", 4),
-            ("Walking Lunges (DB)", 3),
-            ("Leg Curl", 3),
-            ("Leg Press", 3),
-            ("Standing Calf Raise", 4),
-        ]
-    }
+    // Dec 2026, building gym: Back Squat is the only Lift A (no trap bar),
+    // reverse lunges replace walking lunges (no room), calves on the leg press.
+    private static let tue: [(String, Int)] = [
+        ("Barbell Back Squat", 4),
+        ("Romanian Deadlift", 4),
+        ("DB Reverse Lunge", 3),
+        ("Leg Curl", 3),
+        ("Leg Press", 3),
+        ("Leg Press Calf Press", 4),
+    ]
     private static let thu: [(String, Int)] = [
         ("Seated DB OHP", 4),
         ("EZ-Bar Curl", 3),
@@ -49,7 +49,7 @@ final class LogTabGoldenTests: XCTestCase {
     private static let sat: [(String, Int)] = [
         ("Box Jump", 3),
         ("Lateral Bound", 3),
-        ("Med Ball Rotational Slam", 3),
+        ("Battle Rope Rotational Slam", 3),
         ("Farmer's Carry", 2),
         ("Overhead Carry", 2),
         ("Bear Crawl", 2),
@@ -65,40 +65,9 @@ final class LogTabGoldenTests: XCTestCase {
         XCTAssertEqual(LogTabProbe.days, [.mon, .tue, .thu, .fri, .sat])
     }
 
-    func testMonday() { assertSame(LogTabProbe.offered(.mon, storedVariant: "Barbell Back Squat"), Self.mon, "mon") }
-    func testThursday() { assertSame(LogTabProbe.offered(.thu, storedVariant: "Barbell Back Squat"), Self.thu, "thu") }
-    func testFriday() { assertSame(LogTabProbe.offered(.fri, storedVariant: "Barbell Back Squat"), Self.fri, "fri") }
-    func testSaturday() { assertSame(LogTabProbe.offered(.sat, storedVariant: "Barbell Back Squat"), Self.sat, "sat") }
-
-    func testTuesdayTrapBar() {
-        assertSame(LogTabProbe.offered(.tue, storedVariant: "Trap Bar Squat"),
-                   Self.tue(liftA: "Trap Bar Squat"), "tue trap bar")
-    }
-
-    func testTuesdayBackSquat() {
-        assertSame(LogTabProbe.offered(.tue, storedVariant: "Barbell Back Squat"),
-                   Self.tue(liftA: "Barbell Back Squat"), "tue back squat")
-    }
-
-    func testTuesdayUnknownStoredValueFallsBackToBackSquat() {
-        for stored in ["", "Front Squat", "trap bar squat"] {
-            assertSame(LogTabProbe.offered(.tue, storedVariant: stored),
-                       Self.tue(liftA: "Barbell Back Squat"), "tue stored \(stored)")
-        }
-    }
-
-    func testVariantOnlyAffectsTuesday() {
-        assertSame(LogTabProbe.offered(.mon, storedVariant: "Trap Bar Squat"), Self.mon, "mon trap")
-        assertSame(LogTabProbe.offered(.sat, storedVariant: "Trap Bar Squat"), Self.sat, "sat trap")
-    }
-
-    /// The editor, demo seeder and history card list the day as written:
-    /// Tuesday's Lift A is Trap Bar Squat there whatever the stored variant.
-    func testDaysAsWritten() {
-        assertSame(LogTabProbe.asWritten(.mon), Self.mon, "mon written")
-        assertSame(LogTabProbe.asWritten(.tue), Self.tue(liftA: "Trap Bar Squat"), "tue written")
-        assertSame(LogTabProbe.asWritten(.thu), Self.thu, "thu written")
-        assertSame(LogTabProbe.asWritten(.fri), Self.fri, "fri written")
-        assertSame(LogTabProbe.asWritten(.sat), Self.sat, "sat written")
-    }
+    func testMonday() { assertSame(LogTabProbe.offered(.mon), Self.mon, "mon") }
+    func testTuesday() { assertSame(LogTabProbe.offered(.tue), Self.tue, "tue") }
+    func testThursday() { assertSame(LogTabProbe.offered(.thu), Self.thu, "thu") }
+    func testFriday() { assertSame(LogTabProbe.offered(.fri), Self.fri, "fri") }
+    func testSaturday() { assertSame(LogTabProbe.offered(.sat), Self.sat, "sat") }
 }

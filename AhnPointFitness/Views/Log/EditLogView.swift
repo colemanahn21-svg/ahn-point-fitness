@@ -26,7 +26,7 @@ struct EditLogView: View {
     }
 
     /// The day's programmed exercises plus any extra names present in the
-    /// log's sets (covers the inactive Tue Lift A variant).
+    /// log's sets (covers lifts since dropped from the programme, e.g. Trap Bar Squat).
     private var exercises: [LoggableExercise] {
         var base = Programme.loggable(for: day)
         let baseNames = Set(base.map(\.name))

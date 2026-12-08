@@ -17,10 +17,6 @@ struct LogView: View {
     @State private var expandedHistory: Set<UUID> = []
     @State private var editTarget: WorkoutLog?
 
-    // Tue Lift A is a user-chosen variant. Sets are saved under the active
-    // variant's name so each option has an isolated history.
-    @AppStorage(LiftVariant.storageKey) private var tueLiftAVariant: String = LiftVariant.fallback.rawValue
-
     private struct ProgressTarget: Identifiable {
         let id: String   // exercise name doubles as identity
     }
@@ -34,7 +30,7 @@ struct LogView: View {
     }
 
     private var exercises: [LoggableExercise] {
-        Programme.loggable(for: selectedDay, variant: LiftVariant.resolve(stored: tueLiftAVariant))
+        Programme.loggable(for: selectedDay)
     }
 
     private var existingTodayLog: WorkoutLog? {
@@ -69,14 +65,6 @@ struct LogView: View {
                 DayChipSelector(selected: $selectedDay, days: LogContent.orderedDays)
 
                 restChips
-
-                if selectedDay == .tue {
-                    TueVariantPicker(
-                        options: LiftVariant.allCases.map(\.rawValue),
-                        active: LiftVariant.resolve(stored: tueLiftAVariant).rawValue,
-                        onSelect: { tueLiftAVariant = $0 }
-                    )
-                }
 
                 ForEach(exercises, id: \.name) { ex in
                     trackerExercise(ex)
@@ -121,7 +109,6 @@ struct LogView: View {
             )
         }
         .onChange(of: selectedDay) { _, _ in loadInputs() }
-        .onChange(of: tueLiftAVariant) { _, _ in loadInputs() }
         .onAppear { loadInputs() }
         .alert("Clear all workout history?", isPresented: $showClearAlert) {
             Button("Cancel", role: .cancel) { }
